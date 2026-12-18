@@ -1,0 +1,55 @@
+name: Telegram Bot Runner
+
+on:
+  workflow_dispatch:
+  schedule:
+    # Daily backup trigger (UTC); chain runs every ~5h 45m via workflow_dispatch
+    - cron: "0 0 * * *"
+
+permissions:
+  contents: write
+
+jobs:
+  run-bot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run bot for 5h 45m
+        env:
+          BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
+          OWNER_ID: ${{ secrets.OWNER_ID }}
+          SOCKET_POOL: "1"
+        run: |
+          # 345 min = 5h 45m; 340m allows clean exit before runner kills job
+          timeout -s INT -k 30 340m python -u main.py || true
+
+  retrigger-next:
+    needs: run-bot
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger next workflow run
+        env:
+          GH_PAT: ${{ secrets.WORKFLOW_DISPATCH_TOKEN }}
+          REPO: ${{ github.repository }}
+          WORKFLOW_FILE: bot.yml
+        run: |
+          curl -fsSL -X POST \
+            -H "Accept: application/vnd.github+json" \
+            -H "Authorization: Bearer ${GH_PAT}" \
+            -H "X-GitHub-Api-Version: 2022-11-28" \
+            "https://api.github.com/repos/${REPO}/actions/workflows/${WORKFLOW_FILE}/dispatches" \
+            -d '{"ref":"main"}'
