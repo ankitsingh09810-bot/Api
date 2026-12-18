@@ -56,8 +56,8 @@ print("[BOOT] All imports done. Starting bot...", flush=True)
 # ═══════════════════════════════════════════════════════════
 # CONFIG & TOKENS
 # ═══════════════════════════════════════════════════════════
-BOT_TOKEN = "9222428326:AAG33L7j0VU31yFJqnYGpDtA2KeY8cN09eI"
-OWNER_ID = 6856842801
+BOT_TOKEN = "8903815238:AAHas5Y_66p8wPUlaliGGMfvPan8eTGPTUM"
+OWNER_ID = 6837248644
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 CONFIG_FILE = os.path.join(BASE_DIR, "config.json")
